@@ -27,13 +27,13 @@ export class App {
         label: 'act-2',
       },
       {
-        color: '#531362ff',
+        color: '#cce757ff',
         tooltipText: 'value- 3',
         value: 12,
         label: 'act-3',
       },
       {
-        color: '#dd5e1aff',
+        color: '#e925c5ff',
         tooltipText: 'value- 4',
         value: 55,
         label: 'act-4',

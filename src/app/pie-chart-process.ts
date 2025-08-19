@@ -27,17 +27,21 @@ export class PieChartProcess {
 
     const data_: PieChartDatum[] = pieChartData.data;
     const colors_: string[] = data_.map((d) => d.color!);
+    const margin = 150;
     const svg_ = d3
       .select<SVGSVGElement, unknown>('#pieChart')
-      .attr('width', width)
-      .attr('height', height);
+      .attr('width', width + margin * 2)
+      .attr('height', height + margin * 2);
     const radius_ = Math.min(width, height) / 2;
 
     //stair case effect
 
     const g_ = svg_
       .append('g')
-      .attr(`transform`, `translate(${width / 2},${height / 2})`);
+      .attr(
+        `transform`,
+        `translate(${(width + margin * 2) / 2},${(height + margin * 2) / 2})`
+      );
     //by default d3.pie sort in ascending
     // if data ordering required same as input pass .sort(null)
     // (a,b)=>(b-a) sorts in descending order
@@ -65,6 +69,7 @@ export class PieChartProcess {
       .attr('class', 'arc');
 
     const piePath_ = pieChartArcs_.append('path');
+    const pieText_ = pieChartArcs_.append('text');
     piePath_
       .attr('fill', (d, i) => colors_[i])
       .attr('d', pieArc_)
@@ -72,13 +77,26 @@ export class PieChartProcess {
       .attr('stroke-width', '2px')
       .attr('d', pieArc_); //arcs border width;
 
+    //adding text
+    pieText_
+      .text((d) => '' + d.data.label)
+      .attr('text-anchor', 'middle')
+      .style('text-anchor', (d) => {
+        const midAngle = (d.startAngle + d.endAngle) / 2;
+        return midAngle < Math.PI ? 'start' : 'end'; // left vs right side
+      })
+      .attr('alignment-baseline', 'middle')
+      .style('font-size', '18px')
+      .attr('transform', (d) => {
+        const [x, y] = pieArc_.centroid(d);
+        const offset = 2.3; // move text further out (1 = center, >1 = outward)
+        return `translate(${x * offset}, ${y * offset})`;
+      });
+
     // adding tooltip on mouse enter and exit events
     if (true) {
       const pieTooltip_ = this.getTooltip();
       pieChartArcs_
-        .append('path')
-        .attr('d', pieArc_)
-        .attr('fill', (d, i) => colors_[i]) //restoring the existing colors
         .on('mouseover', (event, d) => {
           pieTooltip_.transition().duration(200).style('opacity', 1);
           pieTooltip_
